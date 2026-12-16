@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Order placed | Nook & Nest{% endblock %}
+{% block content %}
+<section class="success-page"><div class="success-icon">✓</div><p class="eyebrow">THANK YOU FOR YOUR ORDER</p><h1>Something lovely<br><em>is on its way.</em></h1><p>Your demo order has been recorded successfully.</p><div class="order-number">ORDER #{{ order_id }} <span>·</span> TOTAL {{ total|inr }}</div><a class="btn btn-dark" href="{{ url_for('index') }}">Back to the shop</a></section>
+{% endblock %}

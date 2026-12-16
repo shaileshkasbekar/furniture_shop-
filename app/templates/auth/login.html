@@ -1,0 +1,19 @@
+{% extends "auth/_layout.html" %}
+{% from "_macros.html" import field with context %}
+{% block title %}{{ 'Admin sign in' if admin_login else 'Sign in' }} | Nook & Nest{% endblock %}
+{% block form %}
+<p class="eyebrow">{{ 'Administrator access' if admin_login else 'Welcome back' }}</p>
+<h1 class="page-title mb-2">{% if admin_login %}Admin <em>sign in</em>{% else %}Sign in to <em>your nest</em>{% endif %}</h1>
+<p class="text-muted mb-4">{% if admin_login %}Only administrator accounts can open the dashboard.{% else %}Track orders, save favourites and check out faster.{% endif %}</p>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.email, autocomplete="email", autofocus=true) }}
+  {{ field(form.password, autocomplete="current-password") }}
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    {{ field(form.remember, wrapper="mb-0") }}
+    <a class="small" href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
+  </div>
+  <button class="btn btn-nn w-100" type="submit">Sign in</button>
+</form>
+{% if not admin_login %}<p class="text-center small text-muted mt-4">New to Nook &amp; Nest? <a class="fw-semibold" href="{{ url_for('auth.register', next=request.args.next) }}">Create an account</a></p>{% endif %}
+{% endblock %}

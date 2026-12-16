@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Page not found | Nook & Nest{% endblock %}
+{% block content %}
+<section class="error-page">
+  <div>
+    <div class="error-code">404</div>
+    <h1 class="page-title">This nook is <em>empty.</em></h1>
+    <p class="text-muted mb-4">{{ message or "The page you were looking for has moved or never existed." }}</p>
+    <a class="btn btn-nn" href="{{ url_for('main.index') }}">Back to home</a>
+    <a class="btn btn-outline-nn ms-1" href="{{ url_for('products.shop') }}">Browse furniture</a>
+  </div>
+</section>
+{% endblock %}

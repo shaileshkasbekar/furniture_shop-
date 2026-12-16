@@ -1,0 +1,32 @@
+{% extends "account/_layout.html" %}
+{% from "_macros.html" import badge with context %}
+{% block title %}My account | Nook & Nest{% endblock %}
+{% set active = 'dashboard' %}
+{% block account %}
+<p class="eyebrow">My account</p>
+<h1 class="page-title mb-4">Hello, <em>{{ current_user.first_name }}.</em></h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><a class="stat-tile d-block text-reset" href="{{ url_for('orders.history') }}"><i class="bi bi-box-seam"></i><div class="value mt-2">{{ counts.orders }}</div><div class="label">Orders</div></a></div>
+  <div class="col-6 col-md-3"><a class="stat-tile d-block text-reset" href="{{ url_for('orders.history') }}"><i class="bi bi-truck"></i><div class="value mt-2">{{ counts.active }}</div><div class="label">In progress</div></a></div>
+  <div class="col-6 col-md-3"><a class="stat-tile d-block text-reset" href="{{ url_for('account.wishlist') }}"><i class="bi bi-heart"></i><div class="value mt-2">{{ counts.wishlist }}</div><div class="label">Wishlist</div></a></div>
+  <div class="col-6 col-md-3"><a class="stat-tile d-block text-reset" href="{{ url_for('account.addresses') }}"><i class="bi bi-geo-alt"></i><div class="value mt-2">{{ counts.addresses }}</div><div class="label">Addresses</div></a></div>
+</div>
+
+<div class="panel">
+  <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="panel-title mb-0">Recent orders</h2><a class="small" href="{{ url_for('orders.history') }}">View all</a></div>
+  {% if orders %}
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Order</th><th>Date</th><th>Status</th><th class="text-end">Total</th></tr></thead>
+      <tbody>
+      {% for o in orders %}
+        <tr><td><a class="fw-semibold" href="{{ url_for('orders.detail', order_number=o.order_number) }}">{{ o.order_number }}</a></td><td>{{ o.created_at|date }}</td><td>{{ badge(o.status) }}</td><td class="text-end">{{ o.total_amount|inr }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted mb-0">No orders yet. <a href="{{ url_for('products.shop') }}">Start exploring</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

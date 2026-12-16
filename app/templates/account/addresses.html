@@ -1,0 +1,30 @@
+{% extends "account/_layout.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Addresses | Nook & Nest{% endblock %}
+{% set active = 'addresses' %}
+{% block account %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <h1 class="page-title mb-0">Saved <em>addresses</em></h1>
+  <a class="btn btn-nn" href="{{ url_for('account.new_address') }}"><i class="bi bi-plus-lg me-1"></i> Add address</a>
+</div>
+{% if addresses %}
+<div class="row g-3">
+  {% for a in addresses %}
+  <div class="col-md-6">
+    <div class="panel h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between mb-2"><strong>{{ a.label }}</strong>{% if a.is_default %}<span class="badge-soft-success">Default</span>{% endif %}</div>
+      <p class="small mb-1">{{ a.full_name }} · {{ a.phone }}</p>
+      <p class="small text-muted flex-grow-1">{{ a.one_line() }}</p>
+      <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-sm btn-outline-nn" href="{{ url_for('account.edit_address', address_id=a.id) }}">Edit</a>
+        {% if not a.is_default %}<form method="post" action="{{ url_for('account.default_address', address_id=a.id) }}">{{ csrf() }}<button class="btn btn-sm btn-ghost" type="submit">Make default</button></form>{% endif %}
+        <form method="post" action="{{ url_for('account.delete_address', address_id=a.id) }}" data-confirm="Delete this address?">{{ csrf() }}<button class="btn btn-sm btn-ghost text-danger" type="submit">Delete</button></form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><i class="bi bi-geo-alt"></i><h2 class="h4 mt-3">No saved addresses</h2><p class="text-muted">Save an address to check out faster.</p><a class="btn btn-nn" href="{{ url_for('account.new_address') }}">Add an address</a></div>
+{% endif %}
+{% endblock %}

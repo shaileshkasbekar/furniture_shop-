@@ -1,0 +1,30 @@
+{% extends "account/_layout.html" %}
+{% from "_macros.html" import field with context %}
+{% block title %}Profile | Nook & Nest{% endblock %}
+{% set active = 'profile' %}
+{% block account %}
+<h1 class="page-title mb-4">Profile &amp; <em>security</em></h1>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <form class="panel h-100" method="post" action="{{ url_for('account.profile') }}" novalidate>
+      <h2 class="panel-title h5">Personal details</h2>
+      {{ form.hidden_tag() }}
+      {{ field(form.first_name, autocomplete="given-name") }}
+      {{ field(form.last_name, autocomplete="family-name") }}
+      {{ field(form.phone, autocomplete="tel", type="tel") }}
+      <div class="mb-3"><label class="form-label">Email</label><input class="form-control" value="{{ current_user.email }}" disabled></div>
+      {{ form.submit(class_="btn btn-nn") }}
+    </form>
+  </div>
+  <div class="col-lg-6">
+    <form class="panel h-100" method="post" action="{{ url_for('account.change_password') }}" novalidate>
+      <h2 class="panel-title h5">Change password</h2>
+      {{ password_form.hidden_tag() }}
+      {{ field(password_form.current_password, autocomplete="current-password") }}
+      {{ field(password_form.password, autocomplete="new-password", help="At least 8 characters with letters and numbers.") }}
+      {{ field(password_form.confirm, autocomplete="new-password") }}
+      {{ password_form.submit(class_="btn btn-outline-nn") }}
+    </form>
+  </div>
+</div>
+{% endblock %}

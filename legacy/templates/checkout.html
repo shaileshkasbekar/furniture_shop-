@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Checkout | Nook & Nest{% endblock %}
+{% block content %}
+<section class="page-shell checkout-shell"><p class="eyebrow">ALMOST YOURS</p><h1 class="page-title">A few final <em>details.</em></h1>
+<div class="checkout-grid"><form class="checkout-form" method="post">
+<h2>Delivery information</h2><label>Full name<input name="customer_name" required autocomplete="name"></label><label>Email address<input type="email" name="email" required autocomplete="email"></label><label>Phone number<input type="tel" name="phone" required autocomplete="tel"></label><label>Full delivery address<textarea name="address" rows="4" required autocomplete="street-address"></textarea></label><button class="btn btn-dark" type="submit">Place order <span>→</span></button><p class="checkout-hint">Demo checkout only. No payment will be collected.</p></form>
+<aside class="order-summary"><h2>Your order</h2>{% for item in items %}<div class="summary-line"><span>{{ item.product.name }} × {{ item.quantity }}</span><strong>{{ item.subtotal|inr }}</strong></div>{% endfor %}<div class="summary-total"><span>Total</span><strong>{{ total|inr }}</strong></div></aside></div></section>
+{% endblock %}

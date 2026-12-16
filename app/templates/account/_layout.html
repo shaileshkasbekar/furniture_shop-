@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section pt-5">
+  <div class="container">
+    <div class="row g-4 g-lg-5">
+      <aside class="col-lg-3">
+        <div class="panel p-3">
+          <div class="d-flex align-items-center gap-3 px-2 pb-3 mb-2 border-bottom">
+            <span class="brand-mark">{{ current_user.first_name[:1]|upper }}</span>
+            <div class="small"><strong class="d-block">{{ current_user.full_name }}</strong><span class="text-muted text-break">{{ current_user.email }}</span></div>
+          </div>
+          <nav class="list-group account-nav">
+            <a class="list-group-item {% if active == 'dashboard' %}active{% endif %}" href="{{ url_for('account.dashboard') }}"><i class="bi bi-grid"></i> Overview</a>
+            <a class="list-group-item {% if active == 'orders' %}active{% endif %}" href="{{ url_for('orders.history') }}"><i class="bi bi-box-seam"></i> Orders &amp; tracking</a>
+            <a class="list-group-item {% if active == 'wishlist' %}active{% endif %}" href="{{ url_for('account.wishlist') }}"><i class="bi bi-heart"></i> Wishlist</a>
+            <a class="list-group-item {% if active == 'addresses' %}active{% endif %}" href="{{ url_for('account.addresses') }}"><i class="bi bi-geo-alt"></i> Addresses</a>
+            <a class="list-group-item {% if active == 'profile' %}active{% endif %}" href="{{ url_for('account.profile') }}"><i class="bi bi-person"></i> Profile &amp; security</a>
+            {% if current_user.is_admin %}<a class="list-group-item" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2"></i> Admin dashboard</a>{% endif %}
+          </nav>
+          <form class="mt-2 px-2" method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-ghost small" type="submit"><i class="bi bi-box-arrow-right me-1"></i> Sign out</button></form>
+        </div>
+      </aside>
+      <div class="col-lg-9">{% block account %}{% endblock %}</div>
+    </div>
+  </div>
+</section>
+{% endblock %}

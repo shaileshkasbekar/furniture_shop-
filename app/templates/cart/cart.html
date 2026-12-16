@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Your bag | Nook & Nest{% endblock %}
+{% block content %}
+<section class="section pt-5">
+  <div class="container">
+    <p class="eyebrow">Your selection</p>
+    <h1 class="page-title mb-4">Shopping <em>bag</em></h1>
+
+    {% if summary.is_empty %}
+      <div class="empty-state">
+        <i class="bi bi-bag"></i>
+        <h2 class="h3 mt-3">Your bag is taking a little break.</h2>
+        <p class="text-muted">Find something lovely for your space.</p>
+        <a class="btn btn-nn" href="{{ url_for('products.shop') }}">Explore furniture</a>
+      </div>
+    {% else %}
+    <div class="row g-5">
+      <div class="col-lg-8">
+        {% if summary.has_problems %}<div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-1"></i> Some items changed availability. Please adjust the highlighted quantities before checkout.</div>{% endif %}
+        <form method="post" action="{{ url_for('cart.update') }}" id="cart-form">
+          {{ csrf() }}
+          <div class="border-top">
+          {% for line in summary.lines %}
+            <div class="cart-line">
+              <a href="{{ url_for('products.detail', slug=line.product.slug) }}"><img src="{{ line.product.primary_image or url_for('static', filename='img/placeholder.svg') }}" alt="{{ line.product.name }}"></a>
+              <div>
+                <span class="product-cat">{{ line.product.category.name }}</span>
+                <a class="name d-block" href="{{ url_for('products.detail', slug=line.product.slug) }}">{{ line.product.name }}</a>
+                <span class="small text-muted">{{ line.unit_price|inr }} each</span>
+                {% if line.problem %}<div class="small text-danger fw-semibold mt-1"><i class="bi bi-exclamation-circle"></i> {{ line.problem }}</div>{% endif %}
+              </div>
+              <div class="line-actions d-flex align-items-center gap-3 justify-content-between">
+                <div class="qty-input" data-qty>
+                  <button type="button" data-step="-1" aria-label="Decrease"><i class="bi bi-dash"></i></button>
+                  <input type="number" name="qty_{{ line.product.id }}" value="{{ line.quantity }}" min="0" max="{{ [line.product.stock, 20]|min }}" aria-label="Quantity for {{ line.product.name }}">
+                  <button type="button" data-step="1" aria-label="Increase"><i class="bi bi-plus"></i></button>
+                </div>
+                <strong class="text-nowrap">{{ line.line_total|inr }}</strong>
+                <button class="btn btn-ghost" type="submit" form="remove-{{ line.product.id }}" aria-label="Remove {{ line.product.name }}"><i class="bi bi-trash3"></i></button>
+              </div>
+            </div>
+          {% endfor %}
+          </div>
+          <div class="d-flex flex-wrap gap-2 justify-content-between mt-3">
+            <a class="btn btn-ghost" href="{{ url_for('products.shop') }}"><i class="bi bi-arrow-left me-1"></i> Continue shopping</a>
+            <button class="btn btn-outline-nn" type="submit">Update bag</button>
+          </div>
+        </form>
+        {% for line in summary.lines %}
+          <form id="remove-{{ line.product.id }}" method="post" action="{{ url_for('cart.remove', product_id=line.product.id) }}" hidden>{{ csrf() }}</form>
+        {% endfor %}
+      </div>
+
+      <div class="col-lg-4">
+        <div class="panel panel-cream sticky-summary">
+          <h2 class="panel-title">Order summary</h2>
+          <div class="summary-row"><span>Subtotal ({{ summary.item_count }} item{{ '' if summary.item_count == 1 else 's' }})</span><span>{{ summary.subtotal|inr }}</span></div>
+          {% if summary.coupon %}
+            <div class="summary-row text-success"><span>Discount <span class="chip ms-1">{{ summary.coupon.code }}</span></span><span>−{{ summary.discount|inr }}</span></div>
+          {% endif %}
+          <div class="summary-row"><span>Delivery</span><span>{{ 'Free' if summary.shipping == 0 else summary.shipping|inr }}</span></div>
+          <div class="summary-row summary-total"><span>Total</span><span>{{ summary.total|inr }}</span></div>
+          {% if summary.shipping > 0 %}<p class="small text-muted mt-2 mb-0">Add {{ (config.FREE_SHIPPING_THRESHOLD - (summary.subtotal - summary.discount)|float)|inr }} more for free delivery.</p>{% endif %}
+
+          <hr class="my-4">
+          {% if summary.coupon or summary.coupon_error %}
+            {% if summary.coupon_error %}<div class="small text-danger mb-2">{{ summary.coupon_error }}</div>{% endif %}
+            <form method="post" action="{{ url_for('cart.remove_coupon') }}">{{ csrf() }}<button class="btn btn-sm btn-ghost p-0" type="submit"><i class="bi bi-x-circle me-1"></i>Remove coupon</button></form>
+          {% else %}
+            <form method="post" action="{{ url_for('cart.apply_coupon') }}" class="d-flex gap-2">
+              {{ csrf() }}
+              <input class="form-control form-control-sm text-uppercase" name="code" placeholder="Coupon code" maxlength="40" aria-label="Coupon code">
+              <button class="btn btn-sm btn-outline-nn" type="submit">Apply</button>
+            </form>
+            <p class="form-text mb-0">Try <strong>WELCOME10</strong> for 10% off your first order.</p>
+          {% endif %}
+
+          <a class="btn btn-nn w-100 mt-4 {% if summary.has_problems %}disabled{% endif %}" href="{{ url_for('orders.checkout') }}">Proceed to checkout <i class="bi bi-arrow-right ms-1"></i></a>
+          {% if not current_user.is_authenticated %}<p class="small text-muted text-center mt-2 mb-0">You'll sign in or create an account at checkout — your bag is kept.</p>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

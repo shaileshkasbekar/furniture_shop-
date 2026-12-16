@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Contact | Nook & Nest{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-5">
+        <p class="eyebrow">Get in touch</p>
+        <h1 class="page-title mb-3">We'd love to <em>hear from you.</em></h1>
+        <p class="text-muted mb-4">Questions about a piece, delivery or an order? Send us a note and our team will reply within one working day.</p>
+        <div class="perk"><i class="bi bi-clock"></i><div><strong class="d-block">Support hours</strong><span class="text-muted">Monday – Saturday, 10am – 7pm IST</span></div></div>
+        <div class="perk"><i class="bi bi-box-seam"></i><div><strong class="d-block">About an order?</strong><span class="text-muted">Include your order number (e.g. NN261217-A1B2C3).</span></div></div>
+        <div class="perk"><i class="bi bi-palette"></i><div><strong class="d-block">Design advice</strong><span class="text-muted">Share your room size and style — we'll suggest pieces.</span></div></div>
+      </div>
+      <div class="col-lg-7">
+        <form class="panel" method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="row">
+            <div class="col-md-6">{{ field(form.name, autocomplete="name") }}</div>
+            <div class="col-md-6">{{ field(form.email, autocomplete="email") }}</div>
+          </div>
+          {{ field(form.subject) }}
+          {{ field(form.message, rows=6) }}
+          <button class="btn btn-nn" type="submit">Send message <i class="bi bi-send ms-1"></i></button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

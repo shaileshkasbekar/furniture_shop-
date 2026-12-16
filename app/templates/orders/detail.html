@@ -1,0 +1,79 @@
+{% extends "account/_layout.html" %}
+{% from "_macros.html" import badge, payment_badge, field with context %}
+{% block title %}Order {{ order.order_number }} | Nook & Nest{% endblock %}
+{% set active = 'orders' %}
+{% block account %}
+<a class="small text-muted" href="{{ url_for('orders.history') }}"><i class="bi bi-arrow-left"></i> All orders</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-4">
+  <div><h1 class="page-title mb-0">Order <em>{{ order.order_number }}</em></h1><span class="small text-muted">Placed {{ order.created_at|datetime }}</span></div>
+  <div class="d-flex gap-2 align-items-center">{{ badge(order.status) }}<a class="btn btn-sm btn-outline-nn" href="{{ url_for('orders.invoice', order_number=order.order_number) }}"><i class="bi bi-file-earmark-pdf me-1"></i>Invoice</a></div>
+</div>
+
+<div class="panel mb-4">
+  <h2 class="panel-title h5 mb-0">Tracking</h2>
+  {% if order.status == 'cancelled' %}
+    <p class="text-danger mt-3 mb-0"><i class="bi bi-x-circle me-1"></i> This order was cancelled{% if order.cancelled_at %} on {{ order.cancelled_at|date }}{% endif %}.{% if order.cancel_reason %} Reason: {{ order.cancel_reason }}{% endif %}</p>
+  {% else %}
+    {% set flow = OrderStatus.FLOW %}
+    {% set idx = flow.index(order.status) if order.status in flow else 0 %}
+    <div class="tracker">
+      <div class="bar" data-progress="{{ (idx / (flow|length - 1) * 88)|round(1) }}"></div>
+      {% for s in flow %}
+        <div class="step {% if loop.index0 <= idx %}done{% endif %}"><div class="dot">{% if loop.index0 <= idx %}<i class="bi bi-check"></i>{% else %}{{ loop.index }}{% endif %}</div><span>{{ s|status_label }}</span></div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  <ul class="timeline mt-4">
+    {% for h in order.history|reverse %}
+      <li><strong>{{ h.label }}</strong> <span class="text-muted small">· {{ h.created_at|datetime }}</span>{% if h.note %}<div class="small text-muted">{{ h.note }}</div>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <h2 class="panel-title h5">Items</h2>
+      {% for item in order.items %}
+      <div class="d-flex gap-3 align-items-center py-2 border-bottom">
+        <img class="order-thumb" src="{{ item.image_url or url_for('static', filename='img/placeholder.svg') }}" alt="">
+        <div class="flex-grow-1 small">
+          {% if item.product and item.product.is_active %}<a class="fw-semibold" href="{{ url_for('products.detail', slug=item.product.slug) }}">{{ item.product_name }}</a>{% else %}<strong>{{ item.product_name }}</strong>{% endif %}
+          <span class="d-block text-muted">{{ item.unit_price|inr }} × {{ item.quantity }}</span>
+        </div>
+        <span class="small fw-semibold">{{ item.line_total|inr }}</span>
+      </div>
+      {% endfor %}
+      <div class="mt-3">
+        <div class="summary-row"><span>Subtotal</span><span>{{ order.subtotal|inr }}</span></div>
+        {% if order.discount_amount %}<div class="summary-row text-success"><span>Discount ({{ order.coupon_code }})</span><span>−{{ order.discount_amount|inr }}</span></div>{% endif %}
+        <div class="summary-row"><span>Delivery</span><span>{{ 'Free' if not order.shipping_fee else order.shipping_fee|inr }}</span></div>
+        <div class="summary-row summary-total"><span>Total</span><span>{{ order.total_amount|inr }}</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel mb-4">
+      <h2 class="panel-title h5">Delivery</h2>
+      <p class="small mb-1"><strong>{{ order.customer_name }}</strong> · {{ order.phone }}</p>
+      <p class="small text-muted mb-0">{{ order.shipping_address }}</p>
+      {% if order.notes %}<p class="small mt-2 mb-0"><span class="text-muted">Notes:</span> {{ order.notes }}</p>{% endif %}
+    </div>
+    <div class="panel mb-4">
+      <h2 class="panel-title h5">Payment</h2>
+      <p class="small mb-0">Pay on delivery · {{ payment_badge(order.payment_status) }}</p>
+    </div>
+    {% if order.can_customer_cancel %}
+    <div class="panel">
+      <h2 class="panel-title h5">Need to cancel?</h2>
+      <p class="small text-muted">You can cancel until we start preparing your order.</p>
+      <form method="post" action="{{ url_for('orders.cancel', order_number=order.order_number) }}" data-confirm="Cancel this order? This cannot be undone.">
+        {{ cancel_form.hidden_tag() }}
+        {{ field(cancel_form.reason, maxlength=255) }}
+        <button class="btn btn-outline-nn w-100" type="submit">Cancel order</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

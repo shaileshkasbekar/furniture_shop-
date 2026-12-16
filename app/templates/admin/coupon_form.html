@@ -1,0 +1,25 @@
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ 'Edit coupon' if coupon else 'New coupon' }}{% endblock %}
+{% block breadcrumb %}<a class="small text-muted" href="{{ url_for('admin.coupons') }}"><i class="bi bi-arrow-left"></i> Coupons</a>{% endblock %}
+{% block heading %}{{ coupon.code if coupon else 'New coupon' }}{% endblock %}
+{% block content %}
+<form class="panel col-xl-8" method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row">
+    <div class="col-md-6">{{ field(form.code, class_="text-uppercase") }}</div>
+    <div class="col-md-6">{{ field(form.description) }}</div>
+    <div class="col-md-6">{{ field(form.discount_type) }}</div>
+    <div class="col-md-6">{{ field(form.value, type="number", step="0.01", min="0", help="Percent (1–90) or rupee amount.") }}</div>
+    <div class="col-md-6">{{ field(form.min_order_amount, type="number", step="0.01", min="0") }}</div>
+    <div class="col-md-6">{{ field(form.max_discount_amount, type="number", step="0.01", min="0") }}</div>
+    <div class="col-md-6">{{ field(form.usage_limit, type="number", min="1", help="Leave empty for unlimited.") }}</div>
+    <div class="col-md-6">{{ field(form.per_user_limit, type="number", min="1") }}</div>
+    <div class="col-md-6">{{ field(form.starts_at) }}</div>
+    <div class="col-md-6">{{ field(form.expires_at) }}</div>
+  </div>
+  {{ field(form.is_active) }}
+  {% if coupon %}<p class="small text-muted">Used {{ coupon.used_count }} time{{ '' if coupon.used_count == 1 else 's' }}.</p>{% endif %}
+  <button class="btn btn-nn" type="submit">Save coupon</button>
+</form>
+{% endblock %}

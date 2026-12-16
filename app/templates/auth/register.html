@@ -1,0 +1,22 @@
+{% extends "auth/_layout.html" %}
+{% from "_macros.html" import field with context %}
+{% block title %}Create account | Nook & Nest{% endblock %}
+{% block visual %}auth-visual-register{% endblock %}
+{% block quote %}“Home is not a place. It's a feeling.”{% endblock %}
+{% block form %}
+<p class="eyebrow">Join Nook &amp; Nest</p>
+<h1 class="page-title mb-2">Create your <em>account</em></h1>
+<p class="text-muted mb-4">Save favourites, track deliveries and keep your addresses in one place.</p>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row">
+    <div class="col-sm-6">{{ field(form.first_name, autocomplete="given-name", autofocus=true) }}</div>
+    <div class="col-sm-6">{{ field(form.last_name, autocomplete="family-name") }}</div>
+  </div>
+  {{ field(form.email, autocomplete="email") }}
+  {{ field(form.password, autocomplete="new-password", help="At least 8 characters with letters and numbers.") }}
+  {{ field(form.confirm, autocomplete="new-password") }}
+  <button class="btn btn-nn w-100" type="submit">Create account</button>
+</form>
+<p class="text-center small text-muted mt-4">Already have an account? <a class="fw-semibold" href="{{ url_for('auth.login', next=request.args.next) }}">Sign in</a></p>
+{% endblock %}

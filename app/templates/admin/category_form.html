@@ -1,0 +1,16 @@
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ 'Edit category' if category else 'New category' }}{% endblock %}
+{% block breadcrumb %}<a class="small text-muted" href="{{ url_for('admin.categories') }}"><i class="bi bi-arrow-left"></i> Categories</a>{% endblock %}
+{% block heading %}{{ category.name if category else 'New category' }}{% endblock %}
+{% block content %}
+<form class="panel col-xl-7" method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.name) }}
+  {{ field(form.description) }}
+  {{ field(form.image_url, placeholder="https://…") }}
+  {{ field(form.position, type="number", min="0", help="Lower numbers appear first.") }}
+  {{ field(form.is_active) }}
+  <button class="btn btn-nn" type="submit">Save category</button>
+</form>
+{% endblock %}

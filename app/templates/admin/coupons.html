@@ -1,0 +1,30 @@
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Coupons{% endblock %}
+{% block heading %}Coupons &amp; discounts{% endblock %}
+{% block actions %}<a class="btn btn-sm btn-nn" href="{{ url_for('admin.new_coupon') }}"><i class="bi bi-plus-lg me-1"></i> New coupon</a>{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th>Code</th><th>Discount</th><th class="text-end">Min. order</th><th class="text-end">Used</th><th>Valid</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for c in coupons %}
+        <tr>
+          <td><a class="fw-semibold" href="{{ url_for('admin.edit_coupon', coupon_id=c.id) }}">{{ c.code }}</a><div class="small text-muted">{{ c.description or '' }}</div></td>
+          <td>{{ c.display_value }}{% if c.max_discount_amount %}<div class="small text-muted">max {{ c.max_discount_amount|inr }}</div>{% endif %}</td>
+          <td class="text-end">{{ c.min_order_amount|inr }}</td>
+          <td class="text-end">{{ c.used_count }}{% if c.usage_limit %} / {{ c.usage_limit }}{% endif %}</td>
+          <td class="small text-nowrap">{{ c.starts_at|date or 'Now' }} → {{ c.expires_at|date or 'No expiry' }}</td>
+          <td>{% if c.is_active %}<span class="badge-soft-success">Active</span>{% else %}<span class="badge-soft-secondary">Inactive</span>{% endif %}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-ghost" href="{{ url_for('admin.edit_coupon', coupon_id=c.id) }}"><i class="bi bi-pencil"></i></a>
+            <form class="d-inline" method="post" action="{{ url_for('admin.delete_coupon', coupon_id=c.id) }}" data-confirm="Delete coupon {{ c.code }}? Used coupons are deactivated instead.">{{ csrf() }}<button class="btn btn-sm btn-ghost text-danger"><i class="bi bi-trash3"></i></button></form>
+          </td>
+        </tr>
+      {% else %}<tr><td colspan="7" class="text-center text-muted py-5">No coupons yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Your Bag | Nook & Nest{% endblock %}
+{% block content %}
+<section class="page-shell"><p class="eyebrow">YOUR SELECTION</p><h1 class="page-title">Shopping <em>bag.</em></h1>
+{% if items %}
+<form method="post" action="{{ url_for('update_cart') }}"><div class="cart-list">
+{% for item in items %}<div class="cart-row"><img src="{{ item.product.image_url }}" alt="{{ item.product.name }}"><div class="cart-product"><h3>{{ item.product.name }}</h3><p>{{ item.product.category }}</p><span>{{ item.product.price|inr }} each</span></div><label class="qty-label">Qty <input type="number" min="0" max="{{ item.product.stock }}" name="qty_{{ item.product.id }}" value="{{ item.quantity }}"></label><strong>{{ item.subtotal|inr }}</strong></div>{% endfor %}
+</div><div class="cart-actions"><button class="btn btn-outline" type="submit">Update bag</button><a class="clear-link" href="{{ url_for('index') }}">Continue shopping</a></div></form>
+<div class="cart-summary"><div><span>Subtotal</span><strong>{{ total|inr }}</strong></div><p>Shipping and any applicable taxes are calculated separately.</p><a class="btn btn-dark" href="{{ url_for('checkout') }}">Continue to checkout <span>→</span></a></div>
+{% else %}<div class="empty-state"><h2>Your bag is taking a little break.</h2><p>Find something lovely for your space.</p><a class="btn btn-dark" href="{{ url_for('index') }}">Explore furniture</a></div>{% endif %}
+</section>
+{% endblock %}

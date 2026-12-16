@@ -1,0 +1,41 @@
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import badge, csrf with context %}
+{% block title %}{{ customer.full_name }}{% endblock %}
+{% block breadcrumb %}<a class="small text-muted" href="{{ url_for('admin.customers') }}"><i class="bi bi-arrow-left"></i> Customers</a>{% endblock %}
+{% block heading %}{{ customer.full_name }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-xl-4">
+    <div class="panel mb-3">
+      <h2 class="panel-title h5">Profile</h2>
+      <p class="small mb-1"><span class="text-muted">Email:</span> {{ customer.email }}</p>
+      <p class="small mb-1"><span class="text-muted">Phone:</span> {{ customer.phone or '—' }}</p>
+      <p class="small mb-1"><span class="text-muted">Role:</span> {{ customer.role|capitalize }}</p>
+      <p class="small mb-1"><span class="text-muted">Joined:</span> {{ customer.created_at|date }}</p>
+      <p class="small mb-3"><span class="text-muted">Last sign-in:</span> {{ customer.last_login_at|datetime or '—' }}</p>
+      {% if customer.id != current_user.id %}
+      <div class="d-flex gap-2 flex-wrap">
+        <form method="post" action="{{ url_for('admin.toggle_customer', user_id=customer.id) }}" data-confirm="{{ 'Disable' if customer.is_active_account else 'Enable' }} this account?">{{ csrf() }}<button class="btn btn-sm {{ 'btn-outline-nn' if customer.is_active_account else 'btn-nn' }}">{{ 'Disable account' if customer.is_active_account else 'Enable account' }}</button></form>
+        <form method="post" action="{{ url_for('admin.toggle_admin', user_id=customer.id) }}" data-confirm="Change this user's role?">{{ csrf() }}<button class="btn btn-sm btn-ghost">{{ 'Remove admin role' if customer.is_admin else 'Make admin' }}</button></form>
+      </div>
+      {% else %}<p class="small text-muted mb-0">This is your account.</p>{% endif %}
+    </div>
+    <div class="panel">
+      <h2 class="panel-title h5">Addresses</h2>
+      {% for a in customer.addresses %}<p class="small mb-2"><strong>{{ a.label }}{% if a.is_default %} (default){% endif %}</strong><br>{{ a.one_line() }}</p>{% else %}<p class="small text-muted mb-0">None saved.</p>{% endfor %}
+    </div>
+  </div>
+  <div class="col-xl-8">
+    <div class="panel">
+      <h2 class="panel-title h5">Orders</h2>
+      <div class="table-responsive"><table class="table table-hover mb-0">
+        <thead><tr><th>Order</th><th>Date</th><th>Status</th><th class="text-end">Total</th></tr></thead>
+        <tbody>
+        {% for o in orders %}<tr><td><a class="fw-semibold" href="{{ url_for('admin.order_detail', order_number=o.order_number) }}">{{ o.order_number }}</a></td><td>{{ o.created_at|date }}</td><td>{{ badge(o.status) }}</td><td class="text-end">{{ o.total_amount|inr }}</td></tr>
+        {% else %}<tr><td colspan="4" class="text-muted">No orders.</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

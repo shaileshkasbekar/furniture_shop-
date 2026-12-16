@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_card with context %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center hero-grid g-5">
+      <div class="col-lg-6 hero-copy">
+        <p class="eyebrow">The art of living well</p>
+        <h1 class="display-title mb-4">Make room for<br><em>beautiful living.</em></h1>
+        <p class="lead mb-4">Furniture with a softer point of view. Thoughtful pieces, honest materials and comfort that feels like home.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-nn" href="{{ url_for('products.shop') }}">Explore the collection <i class="bi bi-arrow-up-right ms-1"></i></a>
+          <a class="btn btn-outline-nn" href="#rooms">Shop by room</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>{{ new_arrivals|length }}+</strong><span>new pieces</span></div>
+          <div><strong>4.8★</strong><span>customer love</span></div>
+          <div><strong>₹0</strong><span>delivery over ₹25k</span></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-visual">
+          <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1300&q=85" alt="A calm living room with a cream sofa and wooden accents">
+        </div>
+        <div class="position-relative"><div class="hero-badge"><i class="bi bi-house-heart"></i><div><strong class="d-block small">Spaces that tell your story</strong><span class="small text-muted">Designed to feel like home</span></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="usp-strip">
+  <div class="container">
+    <div class="row row-cols-2 row-cols-lg-4">
+      <div class="usp"><i class="bi bi-truck"></i><div><strong>Free delivery</strong><span>On orders over ₹25,000</span></div></div>
+      <div class="usp"><i class="bi bi-cash-coin"></i><div><strong>Pay on delivery</strong><span>Cash or UPI at your door</span></div></div>
+      <div class="usp"><i class="bi bi-shield-check"></i><div><strong>Made to last</strong><span>Honest, durable materials</span></div></div>
+      <div class="usp"><i class="bi bi-arrow-counterclockwise"></i><div><strong>Easy cancellation</strong><span>Before your order ships</span></div></div>
+    </div>
+  </div>
+</section>
+
+{% if featured %}
+<section class="section">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+      <div><p class="eyebrow">Featured collection</p><h2 class="section-title">Pieces we <em>love</em> right now</h2></div>
+      <a class="btn btn-outline-nn btn-sm" href="{{ url_for('products.shop') }}">View all</a>
+    </div>
+    <div class="row g-4 row-cols-2 row-cols-lg-4">
+      {% for p in featured %}<div class="col">{{ product_card(p) }}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section bg-cream" id="rooms">
+  <div class="container">
+    <div class="text-center mb-5"><p class="eyebrow">Shop by room</p><h2 class="section-title">Considered <em>comfort</em>, room by room</h2></div>
+    <div class="row g-3 g-lg-4 row-cols-2 row-cols-md-3">
+      {% for c in categories %}
+      <div class="col">
+        <a class="category-tile" href="{{ url_for('products.shop', category=c.slug) }}">
+          <img src="{{ c.image_url or url_for('static', filename='img/placeholder.svg') }}" alt="{{ c.name }}" loading="lazy">
+          <div class="label"><div><h3>{{ c.name }}</h3><span class="small opacity-75">{{ c.description or '' }}</span></div><i class="bi bi-arrow-up-right fs-5"></i></div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+      <div><p class="eyebrow">Just landed</p><h2 class="section-title">New <em>arrivals</em></h2></div>
+      <a class="btn btn-outline-nn btn-sm" href="{{ url_for('products.shop', sort='newest') }}">Shop new in</a>
+    </div>
+    <div class="row g-4 row-cols-2 row-cols-lg-4">
+      {% for p in new_arrivals %}<div class="col">{{ product_card(p) }}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5"><div class="editorial-img"><img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1000&q=80" alt="Sunlit room with wooden furniture" loading="lazy"></div></div>
+      <div class="col-lg-6 offset-lg-1">
+        <p class="eyebrow">The Nook &amp; Nest promise</p>
+        <h2 class="section-title mb-4">Less, but <em>better.</em></h2>
+        <p class="text-muted mb-4">Every piece is chosen for the way it will live with you — not just the way it looks on day one. Timeless shapes, practical details and materials that age gracefully.</p>
+        <div class="row g-3">
+          <div class="col-sm-4"><div class="value-card p-3"><b>01</b><h3 class="h6 mt-2 mb-1">Made to last</h3><p class="small text-muted mb-0">Durable frames and finishes.</p></div></div>
+          <div class="col-sm-4"><div class="value-card p-3"><b>02</b><h3 class="h6 mt-2 mb-1">Thoughtful</h3><p class="small text-muted mb-0">Warmth and purpose in every room.</p></div></div>
+          <div class="col-sm-4"><div class="value-card p-3"><b>03</b><h3 class="h6 mt-2 mb-1">Yours</h3><p class="small text-muted mb-0">Made to mix, match and personalise.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if best_sellers %}
+<section class="section bg-cream">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+      <div><p class="eyebrow">Customer favourites</p><h2 class="section-title">Best <em>sellers</em></h2></div>
+      <a class="btn btn-outline-nn btn-sm" href="{{ url_for('products.shop', sort='popular') }}">See more</a>
+    </div>
+    <div class="row g-4 row-cols-2 row-cols-lg-4">
+      {% for p in best_sellers %}<div class="col">{{ product_card(p) }}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if recently_viewed %}
+<section class="section">
+  <div class="container">
+    <p class="eyebrow">Pick up where you left off</p><h2 class="section-title mb-4">Recently <em>viewed</em></h2>
+    <div class="row g-4 row-cols-2 row-cols-lg-4">
+      {% for p in recently_viewed %}<div class="col">{{ product_card(p) }}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section pt-0 {% if not recently_viewed %}mt-5{% endif %}">
+  <div class="container">
+    <div class="newsletter d-lg-flex justify-content-between align-items-center gap-4">
+      <div><p class="eyebrow text-white-50">Need help choosing?</p><h2 class="section-title mb-2">Talk to our <em>design team</em></h2><p class="mb-lg-0 opacity-75">Tell us about your space and we'll suggest pieces that fit.</p></div>
+      <a class="btn btn-light-nn" href="{{ url_for('main.contact') }}">Get in touch <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+  </div>
+</section>
+{% endblock %}

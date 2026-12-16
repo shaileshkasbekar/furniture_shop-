@@ -1,0 +1,30 @@
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Categories{% endblock %}
+{% block heading %}Categories{% endblock %}
+{% block actions %}<a class="btn btn-sm btn-nn" href="{{ url_for('admin.new_category') }}"><i class="bi bi-plus-lg me-1"></i> New category</a>{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th></th><th>Name</th><th>Slug</th><th class="text-end">Products</th><th class="text-end">Order</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for c, count in rows %}
+        <tr>
+          <td><img class="admin-thumb" src="{{ c.image_url or url_for('static', filename='img/placeholder.svg') }}" alt=""></td>
+          <td><a class="fw-semibold" href="{{ url_for('admin.edit_category', category_id=c.id) }}">{{ c.name }}</a><div class="small text-muted">{{ c.description or '' }}</div></td>
+          <td class="small text-muted">{{ c.slug }}</td>
+          <td class="text-end">{{ count }}</td>
+          <td class="text-end">{{ c.position }}</td>
+          <td>{% if c.is_active %}<span class="badge-soft-success">Visible</span>{% else %}<span class="badge-soft-secondary">Hidden</span>{% endif %}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-ghost" href="{{ url_for('admin.edit_category', category_id=c.id) }}"><i class="bi bi-pencil"></i></a>
+            <form class="d-inline" method="post" action="{{ url_for('admin.delete_category', category_id=c.id) }}" data-confirm="Delete category “{{ c.name }}”?">{{ csrf() }}<button class="btn btn-sm btn-ghost text-danger" {% if count %}disabled title="Has products"{% endif %}><i class="bi bi-trash3"></i></button></form>
+          </td>
+        </tr>
+      {% else %}<tr><td colspan="7" class="text-center text-muted py-5">No categories yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

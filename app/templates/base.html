@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" data-placeholder="{{ url_for('static', filename='img/placeholder.svg') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{% block meta_description %}Nook & Nest — thoughtfully designed furniture for the way you live.{% endblock %}">
+  <title>{% block title %}Nook & Nest — Furniture for the way you live{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<a class="visually-hidden-focusable position-absolute p-2 bg-white" href="#main">Skip to content</a>
+<div class="announcement">Free delivery on orders over ₹25,000 · Cash / UPI on delivery across India</div>
+
+<header class="site-header">
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="brand" href="{{ url_for('main.index') }}" aria-label="Nook & Nest home">
+        <span class="brand-mark">N</span><span>Nook &amp; Nest<small>FURNITURE</small></span>
+      </a>
+      <div class="d-flex align-items-center gap-1 order-lg-3">
+        <a class="icon-btn d-lg-none" href="{{ url_for('products.shop') }}" aria-label="Search"><i class="bi bi-search"></i></a>
+        <a class="icon-btn" data-wish-link href="{{ url_for('account.wishlist') }}" aria-label="Wishlist"><i class="bi bi-heart"></i>{% if wishlist_ids %}<span class="count">{{ wishlist_ids|length }}</span>{% endif %}</a>
+        <div class="dropdown">
+          <button class="icon-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account"><i class="bi bi-person"></i></button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            {% if current_user.is_authenticated %}
+              <li class="px-3 py-2 small text-muted">Hi, {{ current_user.first_name }}</li>
+              {% if current_user.is_admin %}<li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2 me-2"></i>Admin dashboard</a></li>{% endif %}
+              <li><a class="dropdown-item" href="{{ url_for('account.dashboard') }}"><i class="bi bi-grid me-2"></i>My account</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('orders.history') }}"><i class="bi bi-box-seam me-2"></i>Orders</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('account.wishlist') }}"><i class="bi bi-heart me-2"></i>Wishlist</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right me-2"></i>Sign out</button></form></li>
+            {% else %}
+              <li><a class="dropdown-item" href="{{ url_for('auth.login') }}">Sign in</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('auth.register') }}">Create account</a></li>
+            {% endif %}
+          </ul>
+        </div>
+        <a class="icon-btn" data-cart-link href="{{ url_for('cart.view') }}" aria-label="Shopping bag"><i class="bi bi-bag"></i>{% if cart_count %}<span class="count">{{ cart_count }}</span>{% endif %}</a>
+        <button class="navbar-toggler border-0 ms-1" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation"><i class="bi bi-list fs-3"></i></button>
+      </div>
+      <div class="collapse navbar-collapse order-lg-2" id="mainNav">
+        <ul class="navbar-nav mx-lg-auto">
+          <li class="nav-item"><a class="nav-link {% if request.endpoint == 'products.shop' and not request.args.category %}active{% endif %}" href="{{ url_for('products.shop') }}">Shop all</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">Rooms</a>
+            <ul class="dropdown-menu">
+              {% for c in nav_categories %}<li><a class="dropdown-item" href="{{ url_for('products.shop', category=c.slug) }}">{{ c.name }}</a></li>{% endfor %}
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('products.shop', sort='newest') }}">New in</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('products.shop', sort='popular') }}">Best sellers</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main.about' %}active{% endif %}" href="{{ url_for('main.about') }}">Our story</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main.contact' %}active{% endif %}" href="{{ url_for('main.contact') }}">Contact</a></li>
+        </ul>
+        <form class="header-search d-none d-lg-block me-2" action="{{ url_for('products.shop') }}" method="get" role="search">
+          <i class="bi bi-search"></i>
+          <input class="form-control" type="search" name="q" autocomplete="off" data-live-search="{{ url_for('products.search_suggestions') }}" placeholder="Search furniture" aria-label="Search furniture" value="{{ request.args.q if request.endpoint == 'products.shop' else '' }}">
+        </form>
+      </div>
+    </div>
+  </nav>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-stack" role="status" aria-live="polite">
+    {% for category, message in messages %}
+      {% set cls = {'error': 'danger', 'message': 'info'}.get(category, category) %}
+      <div class="alert alert-{{ cls }} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<main id="main">{% block content %}{% endblock %}</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <a class="brand mb-3" href="{{ url_for('main.index') }}"><span class="brand-mark">N</span><span>Nook &amp; Nest</span></a>
+        <p class="mt-3 pe-lg-5">Thoughtful furniture for slow mornings, long conversations and everyday living.</p>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Shop</h6>
+        {% for c in nav_categories[:5] %}<a href="{{ url_for('products.shop', category=c.slug) }}">{{ c.name }}</a>{% endfor %}
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Help</h6>
+        <a href="{{ url_for('orders.history') }}">Track an order</a>
+        <a href="{{ url_for('main.contact') }}">Contact us</a>
+        <a href="{{ url_for('main.about') }}">Our story</a>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Account</h6>
+        <a href="{{ url_for('account.dashboard') }}">My account</a>
+        <a href="{{ url_for('account.wishlist') }}">Wishlist</a>
+        <a href="{{ url_for('cart.view') }}">Shopping bag</a>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Promise</h6>
+        <span class="d-block py-1">Free delivery over ₹25k</span>
+        <span class="d-block py-1">Pay on delivery</span>
+        <span class="d-block py-1">Made to last</span>
+      </div>
+    </div>
+    <div class="footer-bottom d-flex flex-wrap justify-content-between gap-2">
+      <span>© {{ current_year }} Nook &amp; Nest. A final-year e-commerce project.</span>
+      <span>Crafted with care · Prices include applicable taxes</span>
+    </div>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dynamic.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

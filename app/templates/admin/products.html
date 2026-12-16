@@ -1,0 +1,46 @@
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import csrf, pagination as paginate with context %}
+{% block title %}Products{% endblock %}
+{% block heading %}Products{% endblock %}
+{% block actions %}<a class="btn btn-sm btn-nn" href="{{ url_for('admin.new_product') }}"><i class="bi bi-plus-lg me-1"></i> New product</a>{% endblock %}
+{% block content %}
+<div class="panel">
+  <form class="row g-2 mb-3" method="get">
+    <div class="col-md-6"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search name or SKU"></div>
+    <div class="col-md-3"><select class="form-select" name="status" data-autosubmit>
+      <option value="">All products</option>
+      <option value="active" {% if status == 'active' %}selected{% endif %}>Visible</option>
+      <option value="archived" {% if status == 'archived' %}selected{% endif %}>Archived</option>
+      <option value="low" {% if status == 'low' %}selected{% endif %}>Low stock</option>
+    </select></div>
+    <div class="col-md-3"><button class="btn btn-outline-nn w-100">Search</button></div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th></th><th>Product</th><th>Category</th><th class="text-end">Price</th><th class="text-end">Stock</th><th class="text-end">Sold</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for p in pagination.items %}
+        <tr>
+          <td><img class="admin-thumb" src="{{ p.primary_image or url_for('static', filename='img/placeholder.svg') }}" alt=""></td>
+          <td><a class="fw-semibold" href="{{ url_for('admin.edit_product', product_id=p.id) }}">{{ p.name }}</a><div class="small text-muted">{{ p.sku }}{% if p.is_featured %} · <i class="bi bi-star-fill text-warning"></i> Featured{% endif %}</div></td>
+          <td>{{ p.category.name }}</td>
+          <td class="text-end text-nowrap">{{ p.price|inr }}</td>
+          <td class="text-end {% if p.stock == 0 %}text-danger fw-semibold{% elif p.stock <= config.LOW_STOCK_THRESHOLD %}text-warning fw-semibold{% endif %}">{{ p.stock }}</td>
+          <td class="text-end">{{ p.sold_count }}</td>
+          <td>{% if p.is_active %}<span class="badge-soft-success">Visible</span>{% else %}<span class="badge-soft-secondary">Archived</span>{% endif %}</td>
+          <td class="text-end text-nowrap">
+            {% if p.is_active %}<a class="btn btn-sm btn-ghost" href="{{ url_for('products.detail', slug=p.slug) }}" target="_blank" rel="noopener" title="View in store"><i class="bi bi-eye"></i></a>{% endif %}
+            <a class="btn btn-sm btn-ghost" href="{{ url_for('admin.edit_product', product_id=p.id) }}" title="Edit"><i class="bi bi-pencil"></i></a>
+            <form class="d-inline" method="post" action="{{ url_for('admin.toggle_product', product_id=p.id) }}">{{ csrf() }}<button class="btn btn-sm btn-ghost" title="{{ 'Archive' if p.is_active else 'Restore' }}"><i class="bi {{ 'bi-archive' if p.is_active else 'bi-arrow-counterclockwise' }}"></i></button></form>
+            <form class="d-inline" method="post" action="{{ url_for('admin.delete_product', product_id=p.id) }}" data-confirm="Delete “{{ p.name }}”? Products with past orders are archived instead.">{{ csrf() }}<button class="btn btn-sm btn-ghost text-danger" title="Delete"><i class="bi bi-trash3"></i></button></form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-5">No products found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ paginate(pagination) }}
+</div>
+{% endblock %}

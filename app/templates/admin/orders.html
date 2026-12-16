@@ -1,0 +1,36 @@
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import badge, payment_badge, pagination as paginate with context %}
+{% block title %}Orders{% endblock %}
+{% block heading %}Orders{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="chip {% if not status %}fw-bold{% endif %}" href="{{ url_with(status=None, page=None) }}">All</a>
+    {% for key, label in statuses.items() %}<a class="chip {% if status == key %}fw-bold{% endif %}" href="{{ url_with(status=key, page=None) }}">{{ label }}</a>{% endfor %}
+  </div>
+  <form class="row g-2 mb-3" method="get">
+    {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    <div class="col-md-9"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Order number, customer name or email"></div>
+    <div class="col-md-3"><button class="btn btn-outline-nn w-100">Search</button></div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th class="text-end">Items</th><th>Status</th><th>Payment</th><th class="text-end">Total</th></tr></thead>
+      <tbody>
+      {% for o in pagination.items %}
+        <tr>
+          <td><a class="fw-semibold" href="{{ url_for('admin.order_detail', order_number=o.order_number) }}">{{ o.order_number }}</a></td>
+          <td>{{ o.customer_name }}<div class="small text-muted">{{ o.email }}</div></td>
+          <td class="text-nowrap small">{{ o.created_at|datetime }}</td>
+          <td class="text-end">{{ o.item_count }}</td>
+          <td>{{ badge(o.status) }}</td>
+          <td>{{ payment_badge(o.payment_status) }}</td>
+          <td class="text-end text-nowrap">{{ o.total_amount|inr }}</td>
+        </tr>
+      {% else %}<tr><td colspan="7" class="text-center text-muted py-5">No orders found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ paginate(pagination) }}
+</div>
+{% endblock %}

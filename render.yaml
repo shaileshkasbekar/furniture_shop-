@@ -1,0 +1,36 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Creates one free web service. The database is TiDB Cloud Starter (set DATABASE_URL in the dashboard).
+services:
+  - type: web
+    name: nook-and-nest
+    runtime: python
+    plan: free
+    autoDeploy: true            # redeploy on every push to the connected GitHub branch
+    buildCommand: pip install -r requirements.txt
+    # Migrations are safe to run on every boot (no-op when up to date). `seed --if-empty`
+    # only adds sample products to an empty catalogue and never changes existing rows.
+    startCommand: flask db upgrade && flask seed --if-empty && gunicorn run:app --bind 0.0.0.0:$PORT --workers 2 --threads 2 --timeout 120 --access-logfile -
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: APP_ENV
+        value: production
+      - key: FLASK_APP
+        value: run.py
+      - key: FLASK_SECRET_KEY
+        generateValue: true     # Render generates a random secret once
+      - key: DATABASE_URL       # mysql+pymysql://USER:PASSWORD@HOST:4000/nook_and_nest
+        sync: false
+      - key: ADMIN_EMAIL        # first administrator, created on first boot
+        sync: false
+      - key: ADMIN_PASSWORD     # at least 10 characters
+        sync: false
+      - key: MAIL_SERVER        # optional, for password-reset emails
+        sync: false
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_DEFAULT_SENDER
+        sync: false

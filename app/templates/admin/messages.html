@@ -1,0 +1,20 @@
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import csrf, pagination as paginate with context %}
+{% block title %}Messages{% endblock %}
+{% block heading %}Customer messages{% endblock %}
+{% block content %}
+<div class="d-grid gap-3">
+  {% for m in pagination.items %}
+  <div class="panel {% if not m.is_read %}border-start border-4 border-warning{% endif %}">
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+      <div><strong>{{ m.subject }}</strong><div class="small text-muted">{{ m.name }} · <a href="mailto:{{ m.email }}">{{ m.email }}</a> · {{ m.created_at|datetime }}</div></div>
+      <form method="post" action="{{ url_for('admin.mark_message_read', message_id=m.id) }}">{{ csrf() }}<button class="btn btn-sm btn-ghost">{{ 'Mark unread' if m.is_read else 'Mark as read' }}</button></form>
+    </div>
+    <p class="mb-0 small pre-line">{{ m.message }}</p>
+  </div>
+  {% else %}
+  <div class="panel text-center text-muted py-5">No messages yet.</div>
+  {% endfor %}
+</div>
+{{ paginate(pagination) }}
+{% endblock %}

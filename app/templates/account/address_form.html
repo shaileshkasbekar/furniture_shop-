@@ -1,0 +1,26 @@
+{% extends "account/_layout.html" %}
+{% from "_macros.html" import field with context %}
+{% block title %}{{ title }} | Nook & Nest{% endblock %}
+{% set active = 'addresses' %}
+{% block account %}
+<a class="small text-muted" href="{{ url_for('account.addresses') }}"><i class="bi bi-arrow-left"></i> Addresses</a>
+<h1 class="page-title mt-2 mb-4">{{ title }}</h1>
+<form class="panel" method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row">
+    <div class="col-md-4">{{ field(form.label, placeholder="Home, Office…") }}</div>
+    <div class="col-md-4">{{ field(form.full_name, autocomplete="name") }}</div>
+    <div class="col-md-4">{{ field(form.phone, autocomplete="tel", type="tel") }}</div>
+  </div>
+  {{ field(form.line1, autocomplete="address-line1") }}
+  {{ field(form.line2, autocomplete="address-line2") }}
+  <div class="row">
+    <div class="col-md-3">{{ field(form.city, autocomplete="address-level2") }}</div>
+    <div class="col-md-3">{{ field(form.state, autocomplete="address-level1") }}</div>
+    <div class="col-md-3">{{ field(form.postal_code, autocomplete="postal-code") }}</div>
+    <div class="col-md-3">{{ field(form.country, autocomplete="country-name") }}</div>
+  </div>
+  {{ field(form.is_default) }}
+  {{ form.submit(class_="btn btn-nn") }}
+</form>
+{% endblock %}

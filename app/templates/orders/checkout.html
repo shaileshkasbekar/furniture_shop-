@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field with context %}
+{% block title %}Checkout | Nook & Nest{% endblock %}
+{% block content %}
+<section class="section pt-5">
+  <div class="container">
+    <div class="steps mb-3"><span>1 Bag</span><span class="on">2 Delivery &amp; payment</span><span>3 Confirmation</span></div>
+    <h1 class="page-title mb-4">A few final <em>details.</em></h1>
+    <form method="post" novalidate data-once>
+      {{ form.hidden_tag() }}
+      <div class="row g-5">
+        <div class="col-lg-7">
+          <div class="panel mb-4">
+            <h2 class="panel-title">Delivery address</h2>
+            <div class="d-grid gap-2 mb-3">
+              {% for value, label in form.address_id.choices %}
+              <label class="address-option">
+                <input class="form-check-input me-2" type="radio" name="address_id" value="{{ value }}" {% if form.address_id.data == value %}checked{% endif %}>
+                {% if value == 0 %}<strong><i class="bi bi-plus-circle me-1"></i> Use a new address</strong>{% else %}<span>{{ label }}</span>{% endif %}
+              </label>
+              {% endfor %}
+            </div>
+            <div data-new-address {% if has_addresses and form.address_id.data != 0 %}hidden{% endif %}>
+              <div class="row">
+                <div class="col-md-6">{{ field(form.full_name, autocomplete="name") }}</div>
+                <div class="col-md-6">{{ field(form.phone, autocomplete="tel", type="tel") }}</div>
+              </div>
+              {{ field(form.line1, autocomplete="address-line1") }}
+              {{ field(form.line2, autocomplete="address-line2") }}
+              <div class="row">
+                <div class="col-md-4">{{ field(form.city, autocomplete="address-level2") }}</div>
+                <div class="col-md-4">{{ field(form.state, autocomplete="address-level1") }}</div>
+                <div class="col-md-4">{{ field(form.postal_code, autocomplete="postal-code") }}</div>
+              </div>
+              {{ field(form.country, autocomplete="country-name") }}
+              {{ field(form.save_address) }}
+            </div>
+          </div>
+
+          <div class="panel mb-4">
+            <h2 class="panel-title">Payment</h2>
+            {% for code, label, description in methods %}
+            <label class="address-option mb-2">
+              <input class="form-check-input me-2" type="radio" name="payment_method" value="{{ code }}" {% if form.payment_method.data == code %}checked{% endif %}>
+              <strong>{{ label }}</strong><span class="d-block small text-muted ms-4">{{ description }}</span>
+            </label>
+            {% endfor %}
+            {% for e in form.payment_method.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            <p class="small text-muted mt-2 mb-0"><i class="bi bi-lock me-1"></i>We never ask for or store card details on this site.</p>
+          </div>
+
+          <div class="panel">{{ field(form.notes, rows=3, wrapper="mb-0", placeholder="Floor, lift access, preferred delivery time…") }}</div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="panel panel-cream">
+            <h2 class="panel-title">Your order</h2>
+            {% for line in summary.lines %}
+              <div class="d-flex gap-3 align-items-center py-2 border-bottom">
+                <img class="order-thumb" src="{{ line.product.primary_image or url_for('static', filename='img/placeholder.svg') }}" alt="">
+                <div class="flex-grow-1 small"><strong class="d-block">{{ line.product.name }}</strong><span class="text-muted">Qty {{ line.quantity }}</span></div>
+                <span class="small fw-semibold">{{ line.line_total|inr }}</span>
+              </div>
+            {% endfor %}
+            <div class="mt-3">
+              <div class="summary-row"><span>Subtotal</span><span>{{ summary.subtotal|inr }}</span></div>
+              {% if summary.coupon %}<div class="summary-row text-success"><span>Discount ({{ summary.coupon.code }})</span><span>−{{ summary.discount|inr }}</span></div>{% endif %}
+              <div class="summary-row"><span>Delivery</span><span>{{ 'Free' if summary.shipping == 0 else summary.shipping|inr }}</span></div>
+              <div class="summary-row summary-total"><span>Total payable</span><span>{{ summary.total|inr }}</span></div>
+            </div>
+            <button class="btn btn-nn w-100 mt-4" type="submit">Place order · {{ summary.total|inr }}</button>
+            <a class="btn btn-ghost w-100 mt-1 small" href="{{ url_for('cart.view') }}">Edit bag or coupon</a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

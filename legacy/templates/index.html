@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Shop Furniture | Nook & Nest{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">THE ART OF LIVING WELL</p>
+    <h1>Make room for<br><em>beautiful living.</em></h1>
+    <p class="hero-text">Furniture with a softer point of view. Thoughtful pieces, honest materials and comfort that feels like home.</p>
+    <a class="btn btn-dark" href="#shop">Explore collection <span>↗</span></a>
+    <div class="hero-meta"><span>01 — 06</span><span class="hero-line"></span><span>THE EVERYDAY EDIT</span></div>
+  </div>
+  <div class="hero-image"><div class="hero-image-caption">Spaces that tell your story.</div></div>
+  <div class="hero-side">DESIGNED TO FEEL LIKE HOME</div>
+</section>
+<section class="intro-strip"><span>CURATED FOR YOUR SPACE</span><p>Good design isn't just seen. <em>It's lived in.</em></p><span>EST. FOR EVERYDAY</span></section>
+<section class="shop-section" id="shop">
+  <div class="section-heading"><div><p class="eyebrow">FIND YOUR FAVOURITE</p><h2>Considered <em>comfort.</em></h2></div><span class="muted">{{ products|length }} pieces to explore</span></div>
+  <form class="filters" method="get" action="{{ url_for('index') }}">
+    <input type="search" name="q" value="{{ search }}" placeholder="Search furniture...">
+    <select name="category" aria-label="Filter by category">
+      <option value="">All categories</option>
+      {% for item in categories %}<option value="{{ item.category }}" {% if selected_category == item.category %}selected{% endif %}>{{ item.category }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-outline" type="submit">Filter</button>
+    {% if search or selected_category %}<a class="clear-link" href="{{ url_for('index') }}">Clear</a>{% endif %}
+  </form>
+  <div class="product-grid">
+    {% for product in products %}
+    <article class="product-card">
+      <a class="product-image" href="{{ url_for('product_detail', product_id=product.id) }}"><img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy"><span class="image-arrow">↗</span></a>
+      <div class="product-info"><div><p class="product-category">{{ product.category }}</p><h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h3></div><strong>{{ product.price|inr }}</strong></div>
+      <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}"><button class="add-link" type="submit">Add to bag <span>＋</span></button></form>
+    </article>
+    {% else %}<div class="empty-state"><h3>No pieces found.</h3><p>Try another search or browse the full collection.</p><a class="btn btn-dark" href="{{ url_for('index') }}">View all furniture</a></div>{% endfor %}
+  </div>
+</section>
+<section class="promise"><p class="eyebrow">THE NOOK & NEST PROMISE</p><h2>Less, but <em>better.</em></h2><div class="promise-grid"><div><b>01</b><h3>Made to last</h3><p>Timeless shapes and everyday practicality.</p></div><div><b>02</b><h3>Thoughtfully chosen</h3><p>Pieces that bring warmth and purpose to a room.</p></div><div><b>03</b><h3>Room to be you</h3><p>A collection designed to mix, match and make your own.</p></div></div></section>
+{% endblock %}

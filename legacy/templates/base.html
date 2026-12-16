@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Nook & Nest | Furniture{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">N</span><span>nook<span class="brand-light">&nest</span></span></a>
+  <nav class="main-nav">
+    <a href="{{ url_for('index') }}">Shop</a>
+    <a href="{{ url_for('index', category='Living Room') }}">Living room</a>
+    <a href="{{ url_for('index', category='Bedroom') }}">Bedroom</a>
+    <a href="{{ url_for('about') }}">Our story</a>
+  </nav>
+  <a class="cart-link" href="{{ url_for('view_cart') }}">Bag <span>{{ cart_count }}</span></a>
+</header>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}<div class="flash-wrap">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+{% endwith %}
+<main>{% block content %}{% endblock %}</main>
+<footer class="site-footer">
+  <div><a class="brand footer-brand" href="{{ url_for('index') }}"><span class="brand-mark">N</span><span>nook<span class="brand-light">&nest</span></span></a><p>Thoughtful furniture for the way you live.</p></div>
+  <div class="footer-note">Made for slow mornings, long conversations and everyday living.</div>
+  <small>© 2026 Nook & Nest. Demo shopping project.</small>
+</footer>
+</body>
+</html>

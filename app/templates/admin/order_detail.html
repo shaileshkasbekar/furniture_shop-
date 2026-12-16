@@ -1,0 +1,66 @@
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import badge, payment_badge, field %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block breadcrumb %}<a class="small text-muted" href="{{ url_for('admin.orders') }}"><i class="bi bi-arrow-left"></i> Orders</a>{% endblock %}
+{% block heading %}Order {{ order.order_number }}{% endblock %}
+{% block actions %}{{ badge(order.status) }}<a class="btn btn-sm btn-outline-nn" href="{{ url_for('admin.order_invoice', order_number=order.order_number) }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-1"></i>Invoice</a>{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="panel mb-3">
+      <h2 class="panel-title h5">Items</h2>
+      <div class="table-responsive"><table class="table mb-0">
+        <thead><tr><th></th><th>Product</th><th class="text-end">Unit</th><th class="text-end">Qty</th><th class="text-end">Total</th></tr></thead>
+        <tbody>
+        {% for item in order.items %}
+          <tr><td><img class="admin-thumb" src="{{ item.image_url or url_for('static', filename='img/placeholder.svg') }}" alt=""></td>
+            <td>{% if item.product_id %}<a href="{{ url_for('admin.edit_product', product_id=item.product_id) }}">{{ item.product_name }}</a>{% else %}{{ item.product_name }}{% endif %}<div class="small text-muted">{{ item.sku or '' }}</div></td>
+            <td class="text-end">{{ item.unit_price|inr }}</td><td class="text-end">{{ item.quantity }}</td><td class="text-end">{{ item.line_total|inr }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      <div class="ms-auto col-md-6 mt-3">
+        <div class="summary-row"><span>Subtotal</span><span>{{ order.subtotal|inr }}</span></div>
+        {% if order.discount_amount %}<div class="summary-row text-success"><span>Discount ({{ order.coupon_code }})</span><span>−{{ order.discount_amount|inr }}</span></div>{% endif %}
+        <div class="summary-row"><span>Delivery</span><span>{{ order.shipping_fee|inr }}</span></div>
+        <div class="summary-row summary-total"><span>Total</span><span>{{ order.total_amount|inr }}</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 class="panel-title h5">Timeline</h2>
+      <ul class="timeline">
+        {% for h in order.history|reverse %}<li><strong>{{ h.label }}</strong> <span class="small text-muted">· {{ h.created_at|datetime }}{% if h.created_by %} · {{ h.created_by.full_name }}{% endif %}</span>{% if h.note %}<div class="small text-muted">{{ h.note }}</div>{% endif %}</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="panel mb-3">
+      <h2 class="panel-title h5">Update status</h2>
+      {% if form.status.choices %}
+      <form method="post" action="{{ url_for('admin.update_order_status', order_number=order.order_number) }}" data-confirm="Update this order's status?">
+        {{ form.hidden_tag() }}
+        {{ field(form.status) }}
+        {{ field(form.note, maxlength=255) }}
+        <button class="btn btn-nn w-100" type="submit">Update status</button>
+        <p class="form-text mt-2 mb-0">Cancelling restores stock and releases the coupon. Marking delivered records the cash-on-delivery payment.</p>
+      </form>
+      {% else %}<p class="small text-muted mb-0">This order is {{ order.status_label|lower }} — no further changes are possible.</p>{% endif %}
+    </div>
+    <div class="panel mb-3">
+      <h2 class="panel-title h5">Customer</h2>
+      <p class="small mb-1"><strong>{{ order.customer_name }}</strong></p>
+      <p class="small mb-1">{{ order.email }} · {{ order.phone }}</p>
+      {% if order.user_id %}<a class="small" href="{{ url_for('admin.customer_detail', user_id=order.user_id) }}">View customer</a>{% else %}<span class="small text-muted">Guest / imported order</span>{% endif %}
+    </div>
+    <div class="panel mb-3">
+      <h2 class="panel-title h5">Shipping</h2>
+      <p class="small mb-0">{{ order.shipping_address }}</p>
+      {% if order.notes %}<p class="small mt-2 mb-0"><span class="text-muted">Notes:</span> {{ order.notes }}</p>{% endif %}
+    </div>
+    <div class="panel">
+      <h2 class="panel-title h5">Payment</h2>
+      {% for p in order.payments %}<p class="small mb-1">{{ p.provider|upper }} · {{ p.amount|inr }} · {{ payment_badge(p.status) }}{% if p.provider_reference %}<br><span class="text-muted">Ref {{ p.provider_reference }}</span>{% endif %}</p>{% else %}<p class="small text-muted mb-0">No payment records.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

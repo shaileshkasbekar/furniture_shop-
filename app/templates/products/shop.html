@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_card, pagination as paginate with context %}
+{% block title %}{{ current_category.name if current_category else 'Shop all furniture' }} | Nook & Nest{% endblock %}
+{% block content %}
+<section class="shop-hero">
+  <div class="container">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-2"><li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li><li class="breadcrumb-item"><a href="{{ url_for('products.shop') }}">Shop</a></li>{% if current_category %}<li class="breadcrumb-item active">{{ current_category.name }}</li>{% endif %}</ol></nav>
+    <h1 class="page-title">{% if current_category %}{{ current_category.name }}{% elif filters.q %}Results for <em>“{{ filters.q }}”</em>{% else %}Shop <em>all furniture</em>{% endif %}</h1>
+    <p class="text-muted mb-0">{% if current_category and current_category.description %}{{ current_category.description }}{% else %}Considered comfort for every room.{% endif %}</p>
+  </div>
+</section>
+
+<section class="section pt-4">
+  <div class="container">
+    <div class="row g-4">
+      <aside class="col-lg-3">
+        <button class="btn btn-outline-nn w-100 d-lg-none mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#filters" aria-expanded="false"><i class="bi bi-sliders me-1"></i> Filters</button>
+        <div class="collapse d-lg-block" id="filters">
+          <form class="filter-card" method="get" action="{{ url_for('products.shop') }}">
+            <input type="hidden" name="sort" value="{{ filters.sort }}">
+            {% if filters.category %}<input type="hidden" name="category" value="{{ filters.category }}">{% endif %}
+            <h6>Search</h6>
+            <input class="form-control mb-4" type="search" name="q" value="{{ filters.q }}" placeholder="Sofa, oak, lamp…" maxlength="100">
+
+            <h6>Room</h6>
+            <div class="filter-list mb-4">
+              <a href="{{ url_with(category=None, page=None) }}" class="{% if not filters.category %}active{% endif %}">All rooms</a>
+              {% for c in categories %}<a href="{{ url_with(category=c.slug, page=None) }}" class="{% if filters.category == c.slug %}active{% endif %}">{{ c.name }} <i class="bi bi-chevron-right small"></i></a>{% endfor %}
+            </div>
+
+            <h6>Price (₹)</h6>
+            <div class="d-flex gap-2 mb-1">
+              <input class="form-control" type="number" name="min_price" min="0" step="500" placeholder="{{ price_bounds[0] }}" value="{{ filters.min_price }}" aria-label="Minimum price">
+              <input class="form-control" type="number" name="max_price" min="0" step="500" placeholder="{{ price_bounds[1] }}" value="{{ filters.max_price }}" aria-label="Maximum price">
+            </div>
+            <div class="form-text mb-4">Range in store: {{ price_bounds[0]|inr }} – {{ price_bounds[1]|inr }}</div>
+
+            <div class="form-check mb-4">
+              <input class="form-check-input" type="checkbox" name="in_stock" value="1" id="in_stock" {% if filters.in_stock %}checked{% endif %}>
+              <label class="form-check-label" for="in_stock">In stock only</label>
+            </div>
+            <button class="btn btn-nn w-100" type="submit">Apply filters</button>
+            <a class="btn btn-ghost w-100 mt-1 small" href="{{ url_for('products.shop') }}">Reset all</a>
+          </form>
+        </div>
+      </aside>
+
+      <div class="col-lg-9">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="text-muted small me-1">{{ pagination.total }} piece{{ '' if pagination.total == 1 else 's' }}</span>
+            {% if filters.q %}<a class="chip" href="{{ url_with(q=None, page=None) }}">“{{ filters.q }}” <i class="bi bi-x"></i></a>{% endif %}
+            {% if current_category %}<a class="chip" href="{{ url_with(category=None, page=None) }}">{{ current_category.name }} <i class="bi bi-x"></i></a>{% endif %}
+            {% if filters.min_price or filters.max_price %}<a class="chip" href="{{ url_with(min_price=None, max_price=None, page=None) }}">₹{{ filters.min_price or 0 }} – {{ filters.max_price or '∞' }} <i class="bi bi-x"></i></a>{% endif %}
+            {% if filters.in_stock %}<a class="chip" href="{{ url_with(in_stock=None, page=None) }}">In stock <i class="bi bi-x"></i></a>{% endif %}
+          </div>
+          <form method="get" action="{{ url_for('products.shop') }}" class="d-flex align-items-center gap-2">
+            {% for key in ['q', 'category', 'min_price', 'max_price'] %}{% if filters[key] %}<input type="hidden" name="{{ key }}" value="{{ filters[key] }}">{% endif %}{% endfor %}
+            {% if filters.in_stock %}<input type="hidden" name="in_stock" value="1">{% endif %}
+            <label for="sort" class="small text-muted text-nowrap">Sort by</label>
+            <select class="form-select form-select-sm" id="sort" name="sort" data-autosubmit>
+              {% for key, opt in sort_options.items() %}<option value="{{ key }}" {% if filters.sort == key %}selected{% endif %}>{{ opt[0] }}</option>{% endfor %}
+            </select>
+            <noscript><button class="btn btn-sm btn-outline-nn">Go</button></noscript>
+          </form>
+        </div>
+
+        {% if products %}
+          <div class="row g-4 row-cols-2 row-cols-md-3">
+            {% for p in products %}<div class="col">{{ product_card(p) }}</div>{% endfor %}
+          </div>
+          {{ paginate(pagination) }}
+        {% else %}
+          <div class="empty-state">
+            <i class="bi bi-search"></i>
+            <h2 class="h3 mt-3">No pieces found</h2>
+            <p class="text-muted">Try a different search, widen the price range or browse the full collection.</p>
+            <a class="btn btn-nn" href="{{ url_for('products.shop') }}">View all furniture</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

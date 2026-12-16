@@ -1,0 +1,32 @@
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import pagination as paginate with context %}
+{% block title %}Customers{% endblock %}
+{% block heading %}Customers{% endblock %}
+{% block content %}
+<div class="panel">
+  <form class="row g-2 mb-3" method="get">
+    <div class="col-md-9"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search by name or email"></div>
+    <div class="col-md-3"><button class="btn btn-outline-nn w-100">Search</button></div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th class="text-end">Orders</th><th class="text-end">Spent</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for u in pagination.items %}
+        {% set s = stats.get(u.id, (0, 0)) %}
+        <tr>
+          <td><a class="fw-semibold" href="{{ url_for('admin.customer_detail', user_id=u.id) }}">{{ u.full_name }}</a></td>
+          <td class="small">{{ u.email }}</td>
+          <td>{% if u.is_admin %}<span class="badge-soft-primary">Admin</span>{% else %}<span class="small text-muted">Customer</span>{% endif %}</td>
+          <td class="text-nowrap small">{{ u.created_at|date }}</td>
+          <td class="text-end">{{ s[0] }}</td>
+          <td class="text-end text-nowrap">{{ s[1]|inr }}</td>
+          <td>{% if u.is_active_account %}<span class="badge-soft-success">Active</span>{% else %}<span class="badge-soft-danger">Disabled</span>{% endif %}</td>
+        </tr>
+      {% else %}<tr><td colspan="7" class="text-center text-muted py-5">No customers found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ paginate(pagination) }}
+</div>
+{% endblock %}

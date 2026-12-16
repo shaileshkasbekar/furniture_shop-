@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Our story | Nook & Nest{% endblock %}
+{% block content %}
+<section class="section bg-cream">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6">
+        <p class="eyebrow">A little about us</p>
+        <h1 class="display-title mb-4">Home is not a place.<br><em>It's a feeling.</em></h1>
+        <p class="text-muted fs-6 lh-lg">At Nook &amp; Nest, we believe the best spaces are collected slowly, shaped by the people who live in them, and filled with pieces that make everyday moments feel special.</p>
+        <a class="btn btn-nn mt-3" href="{{ url_for('products.shop') }}">Explore the collection</a>
+      </div>
+      <div class="col-lg-5 offset-lg-1"><div class="editorial-img"><img src="https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=1000&q=80" alt="A warm, minimal living room"></div></div>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="text-center mb-5"><p class="eyebrow">What we stand for</p><h2 class="section-title">Less, but <em>better.</em></h2></div>
+    <div class="row g-4">
+      <div class="col-md-4"><div class="value-card"><b>01</b><h3 class="h5 mt-3">Made to last</h3><p class="text-muted small mb-0">Timeless shapes and everyday practicality. We favour solid frames, replaceable covers and finishes that can be cared for.</p></div></div>
+      <div class="col-md-4"><div class="value-card"><b>02</b><h3 class="h5 mt-3">Thoughtfully chosen</h3><p class="text-muted small mb-0">Every piece earns its place by bringing warmth and purpose to a room — never filler.</p></div></div>
+      <div class="col-md-4"><div class="value-card"><b>03</b><h3 class="h5 mt-3">Room to be you</h3><p class="text-muted small mb-0">A collection designed to mix, match and make your own, whatever the size of your home.</p></div></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

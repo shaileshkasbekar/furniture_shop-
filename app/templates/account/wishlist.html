@@ -1,0 +1,15 @@
+{% extends "account/_layout.html" %}
+{% from "_macros.html" import product_card with context %}
+{% block title %}Wishlist | Nook & Nest{% endblock %}
+{% set active = 'wishlist' %}
+{% block account %}
+<h1 class="page-title mb-4">My <em>wishlist</em></h1>
+{% set visible = items|selectattr('product.is_active')|list %}
+{% if visible %}
+  <div class="row g-4 row-cols-2 row-cols-md-3" data-wishlist-page>
+    {% for item in visible %}<div class="col">{{ product_card(item.product) }}</div>{% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state"><i class="bi bi-heart"></i><h2 class="h4 mt-3">Nothing saved yet</h2><p class="text-muted">Tap the heart on any piece to keep it here for later.</p><a class="btn btn-nn" href="{{ url_for('products.shop') }}">Browse furniture</a></div>
+{% endif %}
+{% endblock %}

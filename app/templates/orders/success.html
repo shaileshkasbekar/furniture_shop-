@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Order placed | Nook & Nest{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container text-center">
+    <div class="success-icon"><i class="bi bi-check2"></i></div>
+    <p class="eyebrow">Thank you for your order</p>
+    <h1 class="display-title mb-3">Something lovely<br><em>is on its way.</em></h1>
+    <p class="text-muted">We've received your order and will confirm it shortly. A summary is below.</p>
+    <div class="panel d-inline-block text-start mt-3 mb-4">
+      <div class="summary-row gap-5"><span class="text-muted">Order number</span><strong>{{ order.order_number }}</strong></div>
+      <div class="summary-row gap-5"><span class="text-muted">Items</span><span>{{ order.item_count }}</span></div>
+      <div class="summary-row gap-5"><span class="text-muted">Payment</span><span>Pay on delivery</span></div>
+      <div class="summary-row gap-5"><span class="text-muted">Delivering to</span><span class="text-end">{{ order.ship_city }}, {{ order.ship_state }}</span></div>
+      <div class="summary-row summary-total gap-5"><span>Total</span><span>{{ order.total_amount|inr }}</span></div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+      <a class="btn btn-nn" href="{{ url_for('orders.detail', order_number=order.order_number) }}">Track this order</a>
+      <a class="btn btn-outline-nn" href="{{ url_for('orders.invoice', order_number=order.order_number) }}"><i class="bi bi-file-earmark-pdf me-1"></i> Download invoice</a>
+      <a class="btn btn-ghost" href="{{ url_for('products.shop') }}">Continue shopping</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} | Nook & Nest{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{{ url_for('index') }}">Shop</a> / {{ product.category }} / {{ product.name }}</div>
+<section class="detail-layout">
+  <div class="detail-image"><img src="{{ product.image_url }}" alt="{{ product.name }}"></div>
+  <div class="detail-copy"><p class="eyebrow">{{ product.category }}</p><h1>{{ product.name }}</h1><p class="detail-price">{{ product.price|inr }}</p><p class="detail-description">{{ product.description }}</p><p class="stock-note">{% if product.stock > 0 %}{{ product.stock }} available{% else %}Currently out of stock{% endif %}</p>
+  {% if product.stock > 0 %}<form class="detail-form" method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}"><label>Quantity <input type="number" name="quantity" min="1" max="{{ product.stock }}" value="1"></label><button class="btn btn-dark" type="submit">Add to bag — {{ product.price|inr }}</button></form>{% endif %}
+  <a class="back-link" href="{{ url_for('index') }}">← Back to collection</a></div>
+</section>
+{% endblock %}

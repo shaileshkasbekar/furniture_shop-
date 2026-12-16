@@ -1,0 +1,98 @@
+{# ---------- Form field with Bootstrap validation styling ---------- #}
+{% macro field(f, label=True, class_="", wrapper="mb-3", help=None) -%}
+  <div class="{{ wrapper }}">
+    {% if f.type == 'BooleanField' %}
+      <div class="form-check">
+        {{ f(class_="form-check-input" + (" is-invalid" if f.errors else "")) }}
+        {{ f.label(class_="form-check-label") }}
+      </div>
+    {% else %}
+      {% if label %}{{ f.label(class_="form-label") }}{% endif %}
+      {% set base = "form-select" if f.type == 'SelectField' else "form-control" %}
+      {{ f(class_=base + " " + class_ + (" is-invalid" if f.errors else ""), **kwargs) }}
+    {% endif %}
+    {% if help %}<div class="form-text">{{ help }}</div>{% endif %}
+    {% for error in f.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+  </div>
+{%- endmacro %}
+
+{# ---------- Star rating ---------- #}
+{% macro stars(rating, count=None) -%}
+  {% set r = (rating or 0)|float %}
+  <span class="stars" aria-label="Rated {{ '%.1f'|format(r) }} out of 5">
+    {%- for i in range(1, 6) -%}
+      {%- if r >= i %}<i class="bi bi-star-fill"></i>{% elif r >= i - 0.5 %}<i class="bi bi-star-half"></i>{% else %}<i class="bi bi-star"></i>{% endif -%}
+    {%- endfor -%}
+    {% if count is not none %}<span class="count">({{ count }})</span>{% endif %}
+  </span>
+{%- endmacro %}
+
+{# ---------- Wishlist heart ---------- #}
+{% macro wish_button(product) -%}
+  {% if current_user.is_authenticated %}
+    <form class="wish-form" data-ajax="wishlist" method="post" action="{{ url_for('account.toggle_wishlist', product_id=product.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ request.full_path }}">
+      {% set saved = product.id in wishlist_ids %}
+      <button class="wish-btn {% if saved %}active{% endif %}" type="submit" aria-label="{{ 'Remove from' if saved else 'Save to' }} wishlist"><i class="bi {{ 'bi-heart-fill' if saved else 'bi-heart' }}"></i></button>
+    </form>
+  {% else %}
+    <div class="wish-form"><a class="wish-btn" href="{{ url_for('auth.login', next=request.full_path) }}" aria-label="Sign in to save"><i class="bi bi-heart"></i></a></div>
+  {% endif %}
+{%- endmacro %}
+
+{# ---------- Product card ---------- #}
+{% macro product_card(product) -%}
+  <article class="product-card">
+    <div class="position-relative">
+      <a class="product-media" href="{{ url_for('products.detail', slug=product.slug) }}" aria-label="{{ product.name }}">
+        <img src="{{ product.primary_image or url_for('static', filename='img/placeholder.svg') }}" alt="{{ product.name }}" loading="lazy">
+        {% if product.images|length > 1 %}<img class="img-hover" src="{{ product.images[1].url }}" alt="" loading="lazy">{% endif %}
+      </a>
+      <div class="product-badges">
+        {% if not product.in_stock %}<span class="tag tag-dark">Sold out</span>
+        {% elif product.on_sale %}<span class="tag tag-sale">−{{ product.discount_percent }}%</span>{% endif %}
+        {% if product.is_featured %}<span class="tag">Featured</span>{% endif %}
+      </div>
+      {{ wish_button(product) }}
+      {% if product.in_stock %}
+      <form class="quick-add" data-ajax="cart" method="post" action="{{ url_for('cart.add', product_id=product.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.full_path }}">
+        <button class="btn btn-sm" type="submit"><i class="bi bi-bag-plus me-1"></i> Add to bag</button>
+      </form>
+      {% endif %}
+    </div>
+    <div class="product-body">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="product-cat">{{ product.category.name }}</span>
+        {% if product.rating_count %}{{ stars(product.rating_avg, product.rating_count) }}{% endif %}
+      </div>
+      <h3 class="product-name"><a href="{{ url_for('products.detail', slug=product.slug) }}">{{ product.name }}</a></h3>
+      <div><span class="price">{{ product.price|inr }}</span>{% if product.on_sale %}<span class="price-old">{{ product.compare_at_price|inr }}</span>{% endif %}</div>
+    </div>
+  </article>
+{%- endmacro %}
+
+{# ---------- Pagination ---------- #}
+{% macro pagination(p, param="page") -%}
+  {% if p and p.pages > 1 %}
+  <nav aria-label="Pagination" class="mt-5">
+    <ul class="pagination justify-content-center flex-wrap">
+      <li class="page-item {% if not p.has_prev %}disabled{% endif %}"><a class="page-link" href="{{ url_with(**{param: p.prev_num}) if p.has_prev else '#' }}" aria-label="Previous"><i class="bi bi-chevron-left"></i></a></li>
+      {% for n in p.iter_pages(left_edge=1, left_current=2, right_current=2, right_edge=1) %}
+        {% if n %}<li class="page-item {% if n == p.page %}active{% endif %}"><a class="page-link" href="{{ url_with(**{param: n}) }}">{{ n }}</a></li>
+        {% else %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+      {% endfor %}
+      <li class="page-item {% if not p.has_next %}disabled{% endif %}"><a class="page-link" href="{{ url_with(**{param: p.next_num}) if p.has_next else '#' }}" aria-label="Next"><i class="bi bi-chevron-right"></i></a></li>
+    </ul>
+  </nav>
+  {% endif %}
+{%- endmacro %}
+
+{# ---------- Status badge ---------- #}
+{% macro badge(status) -%}<span class="{{ status|status_badge }}">{{ status|status_label }}</span>{%- endmacro %}
+{% macro payment_badge(status) -%}<span class="{{ 'badge-soft-warning' if status == 'pending' else status|status_badge }}">{{ {'pending': 'Payment due'}.get(status, status|capitalize) }}</span>{%- endmacro %}
+
+{# ---------- Hidden CSRF ---------- #}
+{% macro csrf() -%}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{%- endmacro %}
