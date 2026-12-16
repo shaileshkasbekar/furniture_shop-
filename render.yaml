@@ -5,6 +5,7 @@ services:
     name: nook-and-nest
     runtime: python
     plan: free
+    region: singapore           # same region as the TiDB cluster (ap-southeast-1) for low latency
     autoDeploy: true            # redeploy on every push to the connected GitHub branch
     buildCommand: pip install -r requirements.txt
     # Migrations are safe to run on every boot (no-op when up to date). `seed --if-empty`
